@@ -69,23 +69,84 @@ cp <TextRatSLAM2>/textslam_patches/Sim3Solver.cc  src/Sim3Solver.cc
 
 → TextSLAM 데이터셋(AIndoorLoop)은 SJTU-ViSYS TextSLAM 프로젝트 페이지에서 받을 수 있다.
 
-## 5. 빌드 / 실행
+## 5. clone 후 셋업 / 빌드 / 실행
+
+> ⚠️ **이 repo 는 clone 후 바로 `colcon build` 가 되지 않는다.** 아래 절차를 순서대로 따라야 한다. 이유: (a) 패키지가 최상위에 있어 워크스페이스 `src/` 로 옮겨야 함, (b) TextSLAM 본체가 미포함이고 CMakeLists 가 절대경로를 참조함, (c) config 절대경로, (d) 외부 데이터셋/모델 필요.
+
+### 5-1. 시스템 의존성 설치
 
 ```bash
-# ROS2 Humble (textslam_ros, paddleocr_ros) + Rolling (ratslam) 워크스페이스
+# ROS2 Humble + Rolling 두 배포판, 그리고:
+sudo apt install libopencv-dev libeigen3-dev libceres-dev \
+    libboost-serialization-dev libirrlicht-dev libgl1-mesa-dev \
+    ros-humble-cv-bridge ros-humble-image-transport nlohmann-json3-dev
+pip install paddleocr paddlepaddle    # PaddleOCR 추론
+```
+
+### 5-2. TextSLAM 본체 받고 patch 적용
+
+```bash
+git clone https://github.com/SJTU-ViSYS/TextSLAM.git ~/TextSLAM
+cp <이 repo>/textslam_patches/frame.cc       ~/TextSLAM/src/frame.cc
+cp <이 repo>/textslam_patches/Sim3Solver.cc  ~/TextSLAM/src/Sim3Solver.cc
+```
+
+→ TextSLAM 을 `~/TextSLAM` 이 아닌 다른 경로에 두면, `textslam_ros/CMakeLists.txt` 의
+`set(TEXTSLAM_ROOT "/home/asmr/TextSLAM")` 를 본인 경로로 수정해야 한다.
+
+### 5-3. 워크스페이스 구조로 배치
+
+```bash
+# Humble 워크스페이스 (textslam_ros + paddleocr_ros + topological_msgs)
+mkdir -p ~/textratslam_ws/src
+cp -r <이 repo>/textslam_ros            ~/textratslam_ws/src/
+cp -r <이 repo>/paddleocr_ros           ~/textratslam_ws/src/
+cp -r <이 repo>/ratslam_topological_msgs ~/textratslam_ws/src/topological_msgs
+
+# Rolling 워크스페이스 (ratslam)
+mkdir -p ~/rolling_ws_1/src
+cp -r <이 repo>/ratslam                  ~/rolling_ws_1/src/
+cp -r <이 repo>/ratslam_topological_msgs ~/rolling_ws_1/src/topological_msgs
+```
+
+### 5-4. 절대경로 수정 (다른 환경일 때 필수)
+
+```bash
+# config yaml 의 /home/asmr 경로를 본인 경로로 일괄 치환
+grep -rl "/home/asmr/" ~/textratslam_ws/src/textslam_ros/config/
+# 예: sed -i 's#/home/asmr#'"$HOME"'#g' <해당 파일들>
+```
+
+### 5-5. 빌드
+
+```bash
+# Rolling: ratslam
+source /opt/ros/rolling/setup.bash
+cd ~/rolling_ws_1 && colcon build --packages-select topological_msgs ratslam
+
+# Humble: textslam_ros + paddleocr_ros
 source /opt/ros/humble/setup.bash
+cd ~/textratslam_ws && colcon build --packages-select topological_msgs textslam_ros paddleocr_ros
+```
 
-# 빌드
-colcon build --packages-select textslam_ros
-colcon build --packages-select ratslam topological_msgs
+### 5-6. 데이터 준비 (4절 참고)
 
-# 실행 (seq:=Seq_06 필수 — 기본값은 Seq_01)
-source install/setup.bash
+AIndoorLoop 데이터셋 + 입력 rosbag(`seq06_full_gt_bag`) + PaddleOCR 모델을 4절의 위치에 배치.
+
+### 5-7. 실행
+
+```bash
+source ~/rolling_ws_1/install/setup.bash
+source ~/textratslam_ws/install/setup.bash
+
+# launch (seq:=Seq_06 필수 — 기본값 Seq_01 이면 crash)
 ros2 launch textslam_ros textslam_aindoor_full.launch.py seq:=Seq_06
 
 # 입력 bag 재생 (rate 0.05 가 baseline)
 ros2 bag play <경로>/seq06_full_gt_bag --rate 0.05
 ```
+
+→ 정상이면 `/ExperienceMap/RobotPose` 토픽으로 궤적이 출력된다. 현재 코드 상태로 Phase 25 결과(PARTIAL)가 재현된다.
 
 ## 6. ⚠️ 주의사항
 
