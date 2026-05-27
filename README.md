@@ -111,11 +111,22 @@ cp -r <이 repo>/ratslam_topological_msgs ~/rolling_ws_1/src/topological_msgs
 
 ### 5-4. 절대경로 수정 (다른 환경일 때 필수)
 
+config yaml 의 `textslam_yaml_path` 가 **사용자명 + 워크스페이스 이름 + install 구조까지** 박힌 절대경로다.
+예: `/home/asmr/textratslam_ws/install/textslam_ros/share/textslam_ros/config/textslam_aindoor_textslam.yaml`
+
+따라서 `/home/asmr` → `$HOME` 치환만으로는 부족하고, **워크스페이스 이름(`textratslam_ws`)까지 본인 환경에 맞춰야** 한다.
+
 ```bash
-# config yaml 의 /home/asmr 경로를 본인 경로로 일괄 치환
-grep -rl "/home/asmr/" ~/textratslam_ws/src/textslam_ros/config/
-# 예: sed -i 's#/home/asmr#'"$HOME"'#g' <해당 파일들>
+# 본인 워크스페이스가 ~/textratslam_ws 이고 사용자명만 다르면:
+sed -i "s#/home/asmr/textratslam_ws#$HOME/textratslam_ws#g" \
+    ~/textratslam_ws/src/textslam_ros/config/textslam_aindoor_Seq_*.yaml
+
+# 워크스페이스 이름이 다르면 그 이름까지 치환. 빠진 경로 없는지 최종 확인:
+grep -rn "/home/asmr" ~/textratslam_ws/src/textslam_ros/config/
 ```
+
+> 참고: `textslam_yaml_path` 는 `install/share/...` 를 가리키므로, **5-5 빌드 후**에 그 파일이 생성된다 (src/config → install/share 복사). 경로만 본인 환경에 맞으면 정상 동작한다.
+> TextSLAM 설정 파일 내부의 `Exp.read_path` 는 `/tmp/unused/` 더미값이라 수정 불필요 (이미지는 ROS topic 으로 받음).
 
 ### 5-5. 빌드
 
