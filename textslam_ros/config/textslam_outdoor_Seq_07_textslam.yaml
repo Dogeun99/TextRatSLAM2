@@ -1,0 +1,21 @@
+%YAML:1.0
+# TextSLAM Outdoor Seq_07 — TextSLAM 공식 yaml/Outdoor.yaml 의 intrinsic verbatim.
+
+Exp.name: 3
+Exp.noText: 0
+Exp.read_path: "/tmp/unused/"
+Exp.read_list: "unused"
+
+Camera.fx: 316.319181
+Camera.fy: 420.831594
+Camera.cx: 311.135563
+Camera.cy: 244.774576
+Camera.k1: 0.0
+Camera.k2: 0.0
+Camera.p1: 0.0
+Camera.p2: 0.0
+Camera.k3: 0.0
+Camera.fps: 30.0
+Camera.RGB: 0
+Camera.height: 480
+Camera.width: 640

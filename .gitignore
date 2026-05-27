@@ -1,0 +1,23 @@
+# ROS2 build artifacts
+build/
+install/
+log/
+*_backup/
+
+# Data (GitHub 부적합, README 의 데이터셋 위치 참고)
+data/
+results/
+models/
+*.db3
+*.bag
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Editor
+.vscode/
+*.swp
+.DS_Store

@@ -1,0 +1,24 @@
+%YAML:1.0
+# TextSLAM AIndoorLoop 공통 intrinsic — 8 시퀀스 (Seq_01~Seq_08) 모두 공유.
+# TextSLAM 공식 yaml/AIndoorLoop.yaml verbatim (사용자 제공).
+# fps 만 30 으로 정정 (본 통합의 60→30fps downsampling 정합).
+
+Exp.name: 1
+Exp.noText: 0
+Exp.read_path: "/tmp/unused/"
+Exp.read_list: "unused"
+
+Camera.fx: 384.396254546
+Camera.fy: 382.825746531
+Camera.cx: 315.635886103
+Camera.cy: 249.182929809
+Camera.k1: 0.0
+Camera.k2: 0.0
+Camera.p1: 0.0
+Camera.p2: 0.0
+Camera.k3: 0.0
+
+Camera.fps: 30.0
+Camera.RGB: 0
+Camera.height: 480
+Camera.width: 640

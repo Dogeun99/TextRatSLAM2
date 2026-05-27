@@ -1,0 +1,23 @@
+%YAML:1.0
+# AIndoorLoop 60fps intrinsic — Phase 3-D-2-indoor-A-FIX-3 (사용자 명시 시도 d).
+# TextSLAM 공식 AIndoorLoop.yaml verbatim, fps 만 60 (원본).
+
+Exp.name: 1
+Exp.noText: 0
+Exp.read_path: "/tmp/unused/"
+Exp.read_list: "unused"
+
+Camera.fx: 384.396254546
+Camera.fy: 382.825746531
+Camera.cx: 315.635886103
+Camera.cy: 249.182929809
+Camera.k1: 0.0
+Camera.k2: 0.0
+Camera.p1: 0.0
+Camera.p2: 0.0
+Camera.k3: 0.0
+
+Camera.fps: 60.0
+Camera.RGB: 0
+Camera.height: 480
+Camera.width: 640

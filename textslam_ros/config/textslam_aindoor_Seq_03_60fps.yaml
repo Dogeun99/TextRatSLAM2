@@ -1,0 +1,12 @@
+textslam_node:
+  ros__parameters:
+    image_topic: "/textslam_indoor/image_raw"
+    use_compressed_image: false
+    detections_topic: "/paddleocr/detections"
+    view_template_topic: "view_template"
+    odom_topic: "odom"
+    topic_root: ""
+    textslam_yaml_path: "/home/asmr/textratslam_ws/install/textslam_ros/share/textslam_ros/config/textslam_aindoor_textslam_60fps.yaml"
+    expected_max_frames: 5000
+    sync_queue_size: 30
+    sync_slop_seconds: 0.3

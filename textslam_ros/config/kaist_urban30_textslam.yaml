@@ -1,0 +1,37 @@
+%YAML:1.0
+
+# TextSLAM yaml for KAIST Urban30-Gangnam.
+# Camera params from urban30-gangnam_calibration/left.yaml (camera_matrix).
+# Note: Exp read path / Exp read list 는 ROS2 스트리밍에서 사용되지 않지만
+# setting.cc 가 무조건 읽으므로 dummy 경로/이름을 둔다.
+
+# Exp name: 0=GeneralMotion, 1=IndoorLoop1, 2=IndoorLoop2, 3=Outdoor
+Exp name: 3
+Exp noText: 0
+# Exp noText: 0=text+scene, 1=scene only
+
+# ROS2 streaming 모드에서는 사용 안 됨 (setting.cc 가 읽기는 함, dummy)
+Exp read path: /tmp/textslam_dummy_unused/
+Exp read list: dummy_unused
+
+# === Camera intrinsics (KAIST left, plumb_bob) ===
+Camera.fx: 816.90378992770
+Camera.fy: 811.56803828490
+Camera.cx: 608.50726281690
+Camera.cy: 263.47599764440
+
+# Distortion coefficients (plumb_bob: k1, k2, p1, p2, k3)
+Camera.k1: -5.6143027800000002e-02
+Camera.k2:  1.3952563200000001e-01
+Camera.p1: -1.2155906999999999e-03
+Camera.p2: -9.7281389999999998e-04
+Camera.k3: -8.0878168799999997e-02
+
+# bag duration 1267.8s / 12679 frames ≈ 9.99 fps → 10 Hz
+Camera.fps: 10.0
+
+# Color order (0=BGR, 1=RGB). KAIST raw is bayer-decoded; cv_bridge에서 bgr8 으로 변환됨
+Camera.RGB: 0
+
+Camera.height: 560
+Camera.width: 1280

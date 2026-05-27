@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>textslam_ros</name>
+  <version>0.1.0</version>
+  <description>
+    TextSLAM frontend integrated with OpenRatSLAM2 backend.
+    Wraps TextSLAM (SJTU-ViSYS) as a ROS2 node and publishes ViewTemplate messages
+    consumed by OpenRatSLAM2 (rolling_ws_1, unmodified).
+  </description>
+  <maintainer email="hj.kim@gnu.ac.kr">ASMR Lab</maintainer>
+  <license>see TextSLAM (CC BY-NC-SA 4.0) and OpenRatSLAM2 licenses</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>cv_bridge</depend>
+  <depend>image_transport</depend>
+  <depend>topological_msgs</depend>
+  <depend>nlohmann-json-dev</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

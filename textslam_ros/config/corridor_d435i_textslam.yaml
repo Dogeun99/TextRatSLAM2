@@ -1,0 +1,29 @@
+%YAML:1.0
+
+# TextSLAM yaml for D435i corridor sequence (gnu_datasets/gnu_data3).
+# 본 값은 D435i 640x480 컬러 센서의 일반적인 factory intrinsics (참고용 plate).
+# 실측이 필요하면 bag 의 /camera/camera/color/camera_info 메시지를
+# 한 번 dump 하여 정확한 K, distortion 으로 교체할 것.
+
+Exp name: 1
+Exp noText: 0
+
+Exp read path: /tmp/textslam_dummy_unused/
+Exp read list: dummy_unused
+
+# D435i 640x480 RGB plate intrinsics (factory typical; verify with camera_info)
+Camera.fx: 384.396254546
+Camera.fy: 382.825746531
+Camera.cx: 315.635886103
+Camera.cy: 249.182929809
+
+Camera.k1: 0.0
+Camera.k2: 0.0
+Camera.p1: 0.0
+Camera.p2: 0.0
+Camera.k3: 0.0
+
+Camera.fps: 30.0
+Camera.RGB: 0
+Camera.height: 480
+Camera.width: 640

@@ -1,0 +1,120 @@
+# ============================================================================
+# 학교 실내 복도 데이터셋용 OpenRatSLAM 설정
+# ----------------------------------------------------------------------------
+# 하드웨어: RealSense D435i 640x480, 약 30Hz
+# VIO:     RTAB-Map으로 사전 생성 → /vio/odom (nav_msgs/Odometry, ≈9Hz)
+# 파이프라인:
+#   - main_vo 미실행 (VIO가 대체)
+#   - main_lv 미실행 (paddleocr_ros/bridge_node가 /view_template 발행)
+#   - 따라서 본 config의 ratslam_view_template / ratslam_visual_odometry
+#     섹션은 로드되지 않고 '참고용'으로만 둔다.
+#
+# ★ 필수 운영 노트 (bridge_node 측) ★
+#   gnu_data3 VIO 실측 분석 결과:
+#     linear.x  mean_abs = 0.60 m/s, max = 0.69,  p95 = 0.66   ← 전진 축!
+#     linear.z  mean_abs = 0.04 m/s                            ← 거의 0
+#     angular.z mean_abs = 0.056 rad/s, max = 0.38, p95 = 0.30 ← yaw 축
+#     angular.y mean_abs = 0.010 rad/s                         ← 거의 0
+#     odom 주기 dt = 0.11s (~9 Hz)
+#     프레임당 전진 이동 = 0.60 m/s × 0.11s = 6.6 cm/frame
+#
+#   → VIO는 robot frame(x-forward) 을 내보냄. 반드시 아래처럼 실행:
+#       ros2 launch paddleocr_ros ocr.launch.py \
+#           disable_odom:=false \
+#           input_odom_topic:=/vio/odom \
+#           input_frame:=robot               ← 필수 (기본값 'camera' 아님!)
+#
+#   input_frame=camera로 실행하면 bridge_node가 linear.z(≈0)를 전진으로
+#   해석해 Pose Cell이 거의 움직이지 않고 Experience Map이 제자리에 쌓인다.
+# ============================================================================
+
+ratslam_view_template:
+  ros__parameters:
+    # (main_lv 미실행, 참고용)
+    image_crop_x_min: 0
+    image_crop_x_max: 640
+    image_crop_y_min: 0
+    image_crop_y_max: 480
+    template_x_size: 64
+    template_y_size: 28
+    vt_match_threshold: 0.12
+    vt_shift_match: 5
+    vt_step_match: 1
+    vt_normalisation: 0.4
+    enable: true
+    vt_window_width: 640
+    vt_window_height: 480
+
+# ----------------------------------------------------------------------------
+# Pose Cell 파라미터 (main_pc가 소비)
+# ----------------------------------------------------------------------------
+# main_pc가 받는 /odom은 bridge_node가 6DoF VIO → 2D(vtrans, vrot) 변환한 것.
+# main_pc 내부 path_integration 한 스텝 이동량(격자 단위):
+#     Δcells = vtrans · dt / pc_cell_x_size
+#
+# 실측 기반 수치:
+#     vtrans · dt = 0.066 m/frame
+#     pc_cell_x_size = 0.25 m  →  0.264 cells/frame  (권장 범위 0.1~0.5 ✓)
+#
+# exp_delta_pc_threshold: 이동 누적이 이 값을 넘으면 Experience Map 노드 생성
+#   1.0 cells → 0.25 m마다 노드 (27cm, 너무 촘촘해 지그재그 관찰)
+#   2.0 cells → 0.50 m마다 노드 (복도 해상도에 적절)    ← 채택
+#   3.0 cells → 0.75 m마다 노드 (맵 거칠지만 매우 안정)
+# ----------------------------------------------------------------------------
+ratslam_pose_cells:
+  ros__parameters:
+    # 격자 한 칸 = 0.10 m (P25 baseline)
+    # Phase 28 시도 (0.25) 결과 trajectory X 58m 폭주 + Tracking LOST → 0.10 복귀
+    pc_cell_x_size: 0.10
+
+    # pc_dim_xy=30 → 활성 영역 30×30 = 7.5m × 7.5m (wrap-around 이후 재이용)
+    # 실제 실세계 맵은 Experience Map이 그리므로 이 값은 "작업 메모리 크기" 역할
+    pc_dim_xy: 20
+
+    # loop closure 시 해당 셀에 주입하는 에너지 (기본값 유지)
+    # Phase 27 시도 (1.0) 결과 trajectory 폭주 + crash → 0.5 로 복귀
+    pc_vt_inject_energy: 0.5
+
+    # ★ 튜닝 핵심 ★ 1.0 → 2.0
+    # 노드 간 간격을 50cm 수준으로 늘려 VIO의 yaw jitter로 인한 지그재그 완화
+    exp_delta_pc_threshold: 0.5
+
+    # VT decay/restore (기본값 유지)
+    vt_active_decay: 1.0
+    pc_vt_restore: 0.04
+
+    enable: true
+
+ratslam_experience_map:
+  ros__parameters:
+    # Experience Map 최적화 반복 횟수 (loop closure 편입 시 그래프 정합)
+    exp_loops: 100
+    enable: true
+
+# ----------------------------------------------------------------------------
+# Visual Odometry 섹션 (참고용, corridor_text.launch.py에서는 미실행)
+# ----------------------------------------------------------------------------
+# 이 섹션의 파라미터는 main_vo(ratslam_vo 노드)만 사용한다. 본 실험에서는
+# RTAB-Map VIO를 쓰므로 로드되지 않는다. baseline 비교 실험을 main_vo로
+# 돌릴 때만 활성화.
+# ----------------------------------------------------------------------------
+ratslam_visual_odometry:
+  ros__parameters:
+    # 전진 성분: 하단부(복도 바닥) 위주
+    vtrans_image_x_min: 0
+    vtrans_image_x_max: 640
+    vtrans_image_y_min: 160
+    vtrans_image_y_max: 480
+    # 회전 성분: 상/중단부(벽면·천장) 위주
+    vrot_image_x_min: 0
+    vrot_image_x_max: 640
+    vrot_image_y_min: 0
+    vrot_image_y_max: 320
+    # D435i 컬러 센서 수평 FOV 약 69°
+    camera_fov_deg: 69.0
+    # RealSense 컬러 실제 프레임 주기 약 30Hz
+    camera_hz: 30.0
+    # main_vo 스케일 (실제 속도 m/s 출력에 맞춤)
+    vtrans_scaling: 1.0
+    # VIO가 관측한 최고 전진속도 0.69 m/s에 안전 여유 → 2.0 m/s
+    vtrans_max: 2.0

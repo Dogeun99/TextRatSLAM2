@@ -1,0 +1,61 @@
+# ===================================================
+# paddleocr_ros 전체 설정
+# ===================================================
+
+# -- ocr_node --
+ocr_node:
+  ros__parameters:
+    device: "gpu"
+    det_model: "PP-OCRv5_server_det"
+    rec_model: "korean_PP-OCRv5_mobile_rec"
+    confidence_threshold: 0.5
+    image_topic: "/camera/image/compressed"
+    # CompressedImage(bag)이면 true, sensor_msgs/Image(D435i 직접)이면 false
+    use_compressed: true
+    # 이미지 하단 잘라내기 (0.7 = 상위 70%만 사용, 하단 30% 번호판 영역 제거)
+    roi_y_max_ratio: 0.7
+    # 먼 간판 글자 확대 배율 (2.0 = 2배 확대)
+    upscale_factor: 2.0
+
+# -- bridge_node --
+paddleocr_ratslam_bridge:
+  ros__parameters:
+    topic_root: ""
+
+    # Jaccard similarity 임계값 (슬라이딩 윈도우 합집합은 안정적이므로 0.15→0.3 상향)
+    match_threshold: 0.3
+
+    # 텍스트 간 정규화 편집거리 유사도 임계값. 이 값 이상이면 두 텍스트를
+    # "같은 단어"로 취급 → OCR이 간판을 프레임마다 조금 다르게 읽어도
+    # ("자율주행자동차" vs "자울주행자동차") 같은 장소로 인식된다.
+    # 데이터셋 특성에 따라 0.5~0.75 범위에서 튜닝.
+    fuzzy_threshold: 0.6
+
+    # 슬라이딩 윈도우: 최근 N프레임을 보관
+    window_size: 5
+
+    # 빈도 기반 fingerprint 필터: 윈도우에서 min_occurrence번 이상 등장한
+    # 텍스트만 fingerprint에 포함. 1회성 스침 노이즈 제거 + 지문 크기 축소로
+    # Jaccard 분모 안정화. 5프레임 윈도우 기준 2가 적절.
+    min_occurrence: 2
+
+    # 텍스트 필터링: 최소 글자 수 (1~2글자 노이즈 제거)
+    min_text_length: 3
+
+    # 텍스트 필터링: 최소 신뢰도 (번호판·노이즈 걸러내기)
+    min_confidence: 0.6
+
+    # 새 템플릿 간 최소 시간 간격(초). main_pc가 처리할 시간 확보.
+    min_template_interval: 0.5
+
+    # 이미지 구독 토픽 (매 프레임 ViewTemplate 발행용)
+    image_topic: "/camera/image/compressed"
+
+    # odom 비활성화 (main_vo가 직접 /odom을 발행하므로 true 유지)
+    disable_odom: true
+
+    # 하위 호환용 odom 파라미터 (disable_odom: false일 때만 활성)
+    input_odom_topic: "/vio/odom"
+    input_frame: "camera"
+    vtrans_scale: 1.0
+    vrot_scale: 1.0

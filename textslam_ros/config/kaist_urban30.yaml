@@ -1,0 +1,28 @@
+# kaist_urban30.yaml
+# textslam_node parameters for KAIST Urban30-Gangnam sequence.
+# - bag: /home/asmr/paddleocr_ros/data/kaist_urban30/kaist_urban30_0.db3
+# - 12,679 image messages on /camera/image/compressed (sensor_msgs/CompressedImage)
+# - 12,631 odom messages on /odom (KAIST source odom — NOT consumed by textslam_node;
+#   textslam_node publishes its own odometry from TrackMonocular result in Phase 3-B-3-γ).
+
+textslam_node:
+  ros__parameters:
+    # ROS2 topic mapping
+    # Final topics = topic_root + "/" + (view_template_topic|odom_topic).
+    # Leading slash is INTENTIONALLY OMITTED for vt/odom (joiner adds "/").
+    image_topic: "/camera/image/compressed"
+    use_compressed_image: true
+    detections_topic: "/paddleocr/detections"
+    view_template_topic: "view_template"
+    odom_topic: "odom"
+    topic_root: ""
+
+    # TextSLAM yaml file (cv::FileStorage YAML 1.0 format)
+    textslam_yaml_path: "/home/asmr/textratslam_ws/src/textslam_ros/config/kaist_urban30_textslam.yaml"
+
+    # Sequence length (Phase 3-A N2-γ): 12679 images × 1.5 = 19018, rounded to 20000
+    expected_max_frames: 20000
+
+    # Sync policy: image timestamp ↔ /paddleocr/detections JSON.stamp matching
+    sync_queue_size: 30
+    sync_slop_seconds: 0.05

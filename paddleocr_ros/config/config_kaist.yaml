@@ -1,0 +1,56 @@
+# KAIST Urban30-Gangnam 데이터셋용 OpenRatSLAM 설정.
+# - stereo_left 해상도 1280x560, 약 10Hz
+# - bag의 /odom 필드(vtrans, vrot)를 그대로 사용하거나,
+#   kaist.launch(baseline)에서는 ratslam_vo가 영상에서 VO를 재계산한다.
+
+ratslam_view_template:
+  ros__parameters:
+    # 영상 전체를 템플릿 입력으로 사용.
+    image_crop_x_min: 0
+    image_crop_x_max: 1280
+    image_crop_y_min: 0
+    image_crop_y_max: 560
+    template_x_size: 64
+    template_y_size: 28
+    vt_match_threshold: 0.12
+    vt_shift_match: 5
+    vt_step_match: 1
+    vt_normalisation: 0.4
+    enable: true
+    vt_window_width: 640
+    vt_window_height: 280
+
+ratslam_pose_cells:
+  ros__parameters:
+    pc_cell_x_size: 2.0
+    pc_dim_xy: 30
+    pc_vt_inject_energy: 0.15
+    exp_delta_pc_threshold: 1.0
+    vt_active_decay: 1.0
+    pc_vt_restore: 0.04
+    enable: true
+
+ratslam_experience_map:
+  ros__parameters:
+    exp_loops: 20
+    enable: true
+
+ratslam_visual_odometry:
+  ros__parameters:
+    # 전진 성분: 하단부(노면) 위주
+    vtrans_image_x_min: 0
+    vtrans_image_x_max: 1280
+    vtrans_image_y_min: 187
+    vtrans_image_y_max: 560
+    # 회전 성분: 상/중단부 위주
+    vrot_image_x_min: 0
+    vrot_image_x_max: 1280
+    vrot_image_y_min: 0
+    vrot_image_y_max: 373
+    # left.yaml fx=816.9, cx=608.5 -> HFOV ≈ 2*atan(640/816.9) ≈ 76°
+    # 안전 여유를 두고 73도 사용.
+    camera_fov_deg: 73.0
+    # stereo_left 실제 프레임 주기 약 10Hz
+    camera_hz: 10.0
+    vtrans_scaling: 1000.0
+    vtrans_max: 20.0

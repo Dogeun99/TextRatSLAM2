@@ -1,0 +1,20 @@
+# OCR results (large, regenerable)
+results/
+
+# Model weight files (large binaries, download separately)
+models/**/*.pdiparams
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# PaddleX cache
+.paddlex/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store

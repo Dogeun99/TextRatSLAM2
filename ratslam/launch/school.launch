@@ -1,0 +1,71 @@
+<launch>
+    <!--
+        학교 데이터셋용 별도 launch 파일.
+        목적:
+        1) 기존 stlucia.launch는 그대로 유지
+        2) iPhone 카메라 bag만으로 OpenRatSLAM2 실행 확인
+        3) bag replay 시 use_sim_time 사용
+
+        이 bag의 입력 토픽은 /camera/image/compressed 이다.
+        현재 ratslam 구현은 topic_root + "/camera/image/compressed" 를 구독하므로,
+        topic_root를 빈 문자열("")로 두어 최종 입력 토픽이 정확히
+        /camera/image/compressed 가 되도록 맞춘다.
+    -->
+    <node
+        pkg="ratslam"
+        exec="ratslam_lv"
+        name="ratslam_view_template"
+        output="screen">
+        <!-- ros2 bag play의 /clock을 사용 -->
+        <param name="use_sim_time" value="true" />
+        <!-- 빈 문자열 + "/camera/image/compressed" -> /camera/image/compressed -->
+        <param name="topic_root" value="" />
+        <!-- 학교 데이터셋 전용 설정 파일 -->
+        <param from="$(find-pkg-share ratslam)/config/config_school.yaml" />
+    </node>
+
+    <node
+        pkg="ratslam"
+        exec="ratslam_pc"
+        name="ratslam_pose_cells"
+        output="screen">
+        <!-- ros2 bag play의 /clock을 사용 -->
+        <param name="use_sim_time" value="true" />
+        <!-- 내부 토픽을 /odom, /view_template 등 루트 경로에 두기 위해 빈 문자열 사용 -->
+        <param name="topic_root" value="" />
+        <!-- 그래픽 창용 리소스 -->
+        <param name="media_path" value="$(find-pkg-share ratslam)/media" />
+        <param name="image_file" value="irat_sm.tga" />
+        <!-- 학교 데이터셋 전용 설정 파일 -->
+        <param from="$(find-pkg-share ratslam)/config/config_school.yaml" />
+    </node>
+
+    <node
+        pkg="ratslam"
+        exec="ratslam_em"
+        name="ratslam_experience_map"
+        output="screen">
+        <!-- ros2 bag play의 /clock을 사용 -->
+        <param name="use_sim_time" value="true" />
+        <!-- 내부 토픽을 루트 경로에 두기 위해 빈 문자열 사용 -->
+        <param name="topic_root" value="" />
+        <!-- 그래픽 창용 리소스 -->
+        <param name="media_path" value="$(find-pkg-share ratslam)/media" />
+        <param name="image_file" value="irat_sm.tga" />
+        <!-- 학교 데이터셋 전용 설정 파일 -->
+        <param from="$(find-pkg-share ratslam)/config/config_school.yaml" />
+    </node>
+
+    <node
+        pkg="ratslam"
+        exec="ratslam_vo"
+        name="ratslam_visual_odometry"
+        output="screen">
+        <!-- ros2 bag play의 /clock을 사용 -->
+        <param name="use_sim_time" value="true" />
+        <!-- 입력 토픽을 /camera/image/compressed 로 맞추기 위해 빈 문자열 사용 -->
+        <param name="topic_root" value="" />
+        <!-- 학교 데이터셋 전용 설정 파일 -->
+        <param from="$(find-pkg-share ratslam)/config/config_school.yaml" />
+    </node>
+</launch>

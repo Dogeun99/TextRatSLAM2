@@ -1,0 +1,87 @@
+# 학교 데이터셋용 OpenRatSLAM 설정
+# 첫 실행 목적:
+# 1) iPhone 카메라 영상만으로 노드가 정상 구동되는지 확인
+# 2) 기존 stlucia 설정을 건드리지 않고 별도 설정으로 분리
+# 3) 성능 최적화보다 "일단 안전하게 실행"에 우선순위
+
+ratslam_view_template:
+  ros__parameters:
+    # View Template는 현재 프레임을 저차원 템플릿으로 바꿔 장소 재인식에 사용한다.
+    # 첫 실행에서는 crop을 최소화하지 않고 전체 영상을 사용한다.
+    image_crop_x_min: 0
+    image_crop_x_max: 1920
+    image_crop_y_min: 0
+    image_crop_y_max: 1080
+
+    # 매칭 임계값.
+    # 너무 낮으면 새 템플릿이 과도하게 늘고, 너무 높으면 서로 다른 장면이 같은 템플릿으로 묶일 수 있다.
+    # 지금 값은 휴대폰 영상 첫 실행용 보수값이다.
+    vt_match_threshold: 0.12
+
+    # 템플릿 해상도.
+    # 원본 1920x1080을 그대로 쓰지 않고, 더 작은 격자 표현으로 축약한다.
+    # 첫 실행에서는 계산 부담을 줄이기 위해 너무 크지 않게 설정했다.
+    template_x_size: 32
+    template_y_size: 10
+    vt_shift_match: 5
+    vt_step_match: 1
+    vt_normalisation: 0.4
+
+    # Show the local view window like the existing St Lucia setup.
+    enable: true
+    vt_window_width: 640
+    vt_window_height: 480
+
+ratslam_pose_cells:
+  ros__parameters:
+    # Pose Cell 파라미터는 기존 stlucia 쪽 구조를 유지한다.
+    # 지금 단계에서는 카메라-only 실행 확인이 목적이라 크게 바꾸지 않았다.
+    pc_cell_x_size: 2.0
+    pc_dim_xy: 30
+    pc_vt_inject_energy: 0.15
+    exp_delta_pc_threshold: 1.0
+    vt_active_decay: 1.0
+    pc_vt_restore: 0.04
+    # Show the pose cell window like the existing St Lucia setup.
+    enable: true
+
+ratslam_experience_map:
+  ros__parameters:
+    # Experience Map 반복 보정 횟수.
+    # 첫 실행에서는 기존 예제와 유사한 안정적인 값 유지.
+    exp_loops: 20
+    # Show the experience map window like the existing St Lucia setup.
+    enable: true
+
+ratslam_visual_odometry:
+  ros__parameters:
+    # VO는 영상 intensity profile 차이로 전진/회전 속도를 추정한다.
+    # 이 구현은 -1 crop을 생성자 시점에 안전하게 처리하지 못할 수 있어,
+    # 휴대폰 영상 해상도(1920x1080)에 맞는 명시적 범위를 적어 둔다.
+
+    # 전진 속도 추정 영역:
+    # 하단부 쪽이 바닥/근거리 변화가 많아 전진 성분을 보기 쉬워서 아래쪽을 넓게 사용.
+    vtrans_image_x_min: 0
+    vtrans_image_x_max: 1920
+    vtrans_image_y_min: 360
+    vtrans_image_y_max: 1080
+
+    # 회전 속도 추정 영역:
+    # 상단과 중단부를 넓게 써서 좌우 시야 변화에 반응하도록 설정.
+    vrot_image_x_min: 0
+    vrot_image_x_max: 1920
+    vrot_image_y_min: 0
+    vrot_image_y_max: 720
+
+    # 임시 보수값.
+    # iPhone 12 Pro의 정확한 수평 FOV를 여기서 정밀 보정한 것은 아니므로,
+    # 이후 결과를 보며 조정할 가능성이 높다.
+    camera_fov_deg: 69.0
+
+    # bag FPS가 약 30Hz이므로 첫 실행은 30Hz로 맞춘다.
+    camera_hz: 30.0
+
+    # 전진 속도 스케일 및 상한.
+    # 지금은 "정확한 미터 단위"보다 내부 파이프라인이 돌아가는지 확인하는 용도다.
+    vtrans_scaling: 1000.0
+    vtrans_max: 20.0
